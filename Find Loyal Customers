@@ -1,0 +1,18 @@
+-- Find Loyal Customers
+-- https://leetcode.com/problems/find-loyal-customers/description/
+
+# Write your MySQL query statement below
+SELECT customer_id
+FROM (
+    SELECT customer_id
+        , COUNT(transaction_id) AS transaction_cnt
+        , DATEDIFF(MAX(transaction_date), MIN(transaction_date)) AS period
+        , AVG(CASE WHEN transaction_type = 'refund' THEN 1 ELSE 0 END) * 100 AS refund
+    FROM customer_transactions
+    GROUP BY customer_id
+    HAVING transaction_cnt >= 3
+    AND period >= 30
+    AND refund < 20
+) AS t
+ORDER BY customer_id ASC
+;
